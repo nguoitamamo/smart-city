@@ -1,0 +1,1423 @@
+"use client"
+
+import { useState } from "react"
+
+interface Task {
+  work: string
+  party: string
+  product: string
+  cost: number | string
+  thoiGian?: string
+}
+
+interface Week {
+  week: string
+  title: string
+  tasks: Task[]
+  weekCost: number
+  hasTimeColumn?: boolean
+}
+
+interface Month {
+  monthRange: string
+  monthTitle: string
+  weeks: Week[]
+  monthCost: number
+}
+
+interface Phase {
+  phaseTitle: string
+  months: Month[]
+  phaseCost: number
+}
+
+const ChevronIcon = ({ isOpen }: { isOpen: boolean }) => (
+  <svg
+    width="20"
+    height="20"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    className={`transition-transform duration-300 ${isOpen ? "rotate-180" : ""}`}
+  >
+    <polyline points="6 9 12 15 18 9" />
+  </svg>
+)
+
+export default function TimelineSection() {
+  const [expandedMonths, setExpandedMonths] = useState<string[]>([])
+  const [expandedWeeks, setExpandedWeeks] = useState<string[]>([])
+  const [expandedPhases, setExpandedPhases] = useState<number[]>([])
+
+  const phases: Phase[] = [
+    {
+      phaseTitle: "Giai đoạn 1: Tháng 1-6 - Chuẩn bị và Thiết kế",
+      phaseCost: 110.5,
+      months: [
+        {
+          monthRange: "Tháng 1-2",
+          monthTitle: "KHỞI ĐỘNG DỰ ÁN",
+          monthCost: 64,
+          weeks: [
+            {
+              week: "Tuần 1-2",
+              title: "Thành lập Tổ chức",
+              weekCost: 3,
+              tasks: [
+                {
+                  work: "Quyết định thành lập Ban Chỉ đạo",
+                  party: "UBND TP",
+                  product: "Quyết định số XX/QĐ-UBND",
+                  cost: 0,
+                  thoiGian: "", // Thêm dữ liệu
+                },
+                {
+                  work: "Thành lập PMU",
+                  party: "Ban Chỉ đạo",
+                  product: "Quyết định + Hợp đồng lao động 17 người",
+                  cost: 0.5,
+                  thoiGian: "", // Thêm dữ liệu
+                },
+                {
+                  work: "Thuê văn phòng PMU (200m²)",
+                  party: "PMU",
+                  product: "Hợp đồng thuê 24 tháng",
+                  cost: 1.0,
+                  thoiGian: "", // Thêm dữ liệu
+                },
+                {
+                  work: "Mua sắm trang thiết bị văn phòng",
+                  party: "PMU",
+                  product: "20 máy tính, 5 máy in, Bàn ghế, tủ, phòng họp",
+                  cost: 1.5,
+                  thoiGian: "", // Thêm dữ liệu
+                },
+              ],
+            },
+            {
+              week: "Tuần 3-4",
+              title: "Khảo sát và Lập kế hoạch",
+              weekCost: 1,
+              tasks: [
+                {
+                  work: "Khảo sát hiện trạng hạ tầng ICT",
+                  party: "PMU + Sở TT&TT",
+                  product: "Báo cáo hiện trạng (100 trang)",
+                  cost: 0.5,
+                  thoiGian: "", // Thêm dữ liệu
+                },
+                {
+                  work: "Khảo sát nhu cầu các Sở, Ban, Ngành",
+                  party: "PMU",
+                  product: "Báo cáo nhu cầu (50 trang)",
+                  cost: 0.3,
+                  thoiGian: "", // Thêm dữ liệu
+                },
+                {
+                  work: "Khảo sát thực tế 3 dự án thí điểm BIM",
+                  party: "PMU + Sở XD",
+                  product: "Báo cáo khả thi 3 dự án",
+                  cost: 0.2,
+                  thoiGian: "", // Thêm dữ liệu
+                },
+                {
+                  work: "Lập Kế hoạch Tổng thể 24 tháng",
+                  party: "PMU",
+                  product: "Master Plan (150 trang)",
+                  cost: 0,
+                  thoiGian: "", // Thêm dữ liệu
+                },
+              ],
+            },
+            {
+              week: "Tuần 5-8",
+              title: "Đấu thầu Tư vấn",
+              weekCost: 60,
+              tasks: [
+                {
+                  work: "Lập hồ sơ mời thầu Tư vấn Tổng thể",
+                  party: "PMU",
+                  product: "HSMT (Gói thầu 50 tỷ)",
+                  cost: 0,
+                  thoiGian: "", // Thêm dữ liệu
+                },
+                {
+                  work: "Đấu thầu chọn Tư vấn",
+                  party: "Ban Chỉ đạo",
+                  product: "Hợp đồng Tư vấn (24 tháng)",
+                  cost: 50.0,
+                  thoiGian: "", // Thêm dữ liệu
+                },
+                {
+                  work: "Lập hồ sơ mời thầu Tư vấn BIM",
+                  party: "PMU + Sở XD",
+                  product: "HSMT (Gói thầu 10 tỷ)",
+                  cost: 0,
+                  thoiGian: "", // Thêm dữ liệu
+                },
+                {
+                  work: "Đấu thầu chọn Tư vấn BIM",
+                  party: "Ban Chỉ đạo",
+                  product: "Hợp đồng Tư vấn BIM (24 tháng)",
+                  cost: 10.0,
+                  thoiGian: "", // Thêm dữ liệu
+                },
+              ],
+            },
+          ],
+        },
+        {
+          // --- DỮ LIỆU CẬP NHẬT CHO THÁNG 3-4 ---
+          monthRange: "Tháng 3-4",
+          monthTitle: "THIẾT KẾ TỔNG THỂ",
+          monthCost: 10,
+          weeks: [
+            {
+              week: "Công việc 1",
+              title: "Dự thảo Quyết định về Đô thị Thông minh cấp TP",
+              weekCost: 2,
+              tasks: [
+                {
+                  work: "Nghiên cứu các mô hình thế giới",
+                  party: "Tư vấn + PMU",
+                  product: "Báo cáo nghiên cứu (30 trang)",
+                  cost: 0,
+                  thoiGian: "2 tuần", // Cập nhật
+                },
+                {
+                  work: "Dự thảo Quyết định",
+                  party: "Tư vấn + Nhóm Pháp lý",
+                  product: "Dự thảo Quyết định (20 trang)",
+                  cost: 0,
+                  thoiGian: "3 tuần", // Cập nhật
+                },
+                {
+                  work: "Lấy ý kiến các Sở, Ban, Ngành",
+                  party: "PMU",
+                  product: "Báo cáo tổng hợp ý kiến",
+                  cost: 0,
+                  thoiGian: "2 tuần", // Cập nhật
+                },
+                {
+                  work: "Hoàn thiện và trình UBND",
+                  party: "PMU",
+                  product: "Quyết định chính thức",
+                  cost: 0,
+                  thoiGian: "1 tuần", // Cập nhật
+                },
+              ],
+            },
+            {
+              week: "Công việc 2",
+              title: "Xây dựng Bộ Tiêu chuẩn Kỹ thuật",
+              weekCost: 8,
+              tasks: [
+                {
+                  work: "TC1: Tiêu chuẩn Kiến trúc Tổng thể",
+                  party: "Tư vấn ICT",
+                  product: "Tài liệu 80 trang",
+                  cost: 0, // Giả định chi phí dựa trên tổng 8 tỷ
+                  thoiGian: "4 tuần", // Cập nhật
+                },
+                {
+                  work: "TC2: Tiêu chuẩn Dữ liệu",
+                  party: "Tư vấn ICT + Sở TT&TT",
+                  product: "Tài liệu 100 trang",
+                  cost: 0, // Giả định chi phí
+                  thoiGian: "4 tuần", // Cập nhật
+                },
+                {
+                  work: "TC3: Tiêu chuẩn Tích hợp",
+                  party: "Tư vấn ICT",
+                  product: "Tài liệu 60 trang",
+                  cost: 0, // Giả định chi phí
+                  thoiGian: "3 tuần", // Cập nhật
+                },
+                {
+                  work: "TC4: Tiêu chuẩn BIM",
+                  party: "Tư vấn BIM + Sở XD",
+                  product: "Tài liệu 120 trang",
+                  cost: 0, // Giả định chi phí
+                  thoiGian: "4 tuần", // Cập nhật
+                },
+                {
+                  work: "TC5: Tiêu chuẩn An toàn An ninh",
+                  party: "Tư vấn ICT + Công an",
+                  product: "Tài liệu 70 trang",
+                  cost: 0, // Giả định chi phí
+                  thoiGian: "3 tuần", // Cập nhật
+                },
+              ],
+            },
+          ],
+        },
+        {
+          // --- DỮ LIỆU CẬP NHẬT CHO THÁNG 5-6 ---
+          monthRange: "Tháng 5-6",
+          monthTitle: "THIẾT KẾ BIM VÀ CHUẨN BỊ DỮ LIỆU",
+          monthCost: 36.5,
+          weeks: [
+            {
+              week: "Xây dựng Cơ sở Dữ liệu Nền",
+              title: "Xây dựng CSDL Nền (GIS, Dân cư, Tài sản) & BEP",
+              weekCost: 36.5,
+              tasks: [
+                {
+                  work: "Dữ liệu GIS - Bản đồ địa chính",
+                  party: "Sở TN&MT + Đơn vị số hóa",
+                  product: "500 km²",
+                  cost: 5,
+                  thoiGian: "2 tháng", // Cập nhật
+                },
+                {
+                  work: "Dữ liệu GIS - Bản đồ quy hoạch",
+                  party: "Sở XD + Đơn vị số hóa",
+                  product: "200 bản vẽ",
+                  cost: 3,
+                  thoiGian: "2 tháng", // Cập nhật
+                },
+                {
+                  work: "Dữ liệu GIS - Bản đồ giao thông",
+                  party: "Sở GTVT + Đơn vị số hóa",
+                  product: "2,000 km đường",
+                  cost: 4,
+                  thoiGian: "2 tháng", // Cập nhật
+                },
+                {
+                  work: "Dữ liệu GIS - Hạ tầng kỹ thuật",
+                  party: "Các Công ty + Đơn vị số hóa",
+                  product: "5,000 km mạng lưới",
+                  cost: 10,
+                  thoiGian: "3 tháng", // Cập nhật
+                },
+                {
+                  work: "Dữ liệu Hành chính - Dân cư",
+                  party: "Công an + Nhà thầu CNTT",
+                  product: "10 triệu hồ sơ",
+                  cost: 2,
+                  thoiGian: "2 tháng", // Cập nhật
+                },
+                {
+                  work: "Dữ liệu Hành chính - Hộ kinh doanh",
+                  party: "Sở KH&ĐT + Nhà thầu CNTT",
+                  product: "500,000 hồ sơ",
+                  cost: 1,
+                  thoiGian: "1 tháng", // Cập nhật
+                },
+                {
+                  work: "Dữ liệu Hành chính - Doanh nghiệp",
+                  party: "Sở KH&ĐT + Nhà thầu CNTT",
+                  product: "100,000 hồ sơ",
+                  cost: 0.5,
+                  thoiGian: "1 tháng", // Cập nhật
+                },
+                {
+                  work: "Tài sản công - Công trình công cộng",
+                  party: "Sở XD + Đơn vị khảo sát",
+                  product: "5,000 công trình",
+                  cost: 8,
+                  thoiGian: "3 tháng", // Cập nhật
+                },
+                {
+                  work: "Tài sản công - Trường học",
+                  party: "Sở GD&ĐT + Đơn vị khảo sát",
+                  product: "1,200 trường",
+                  cost: 2,
+                  thoiGian: "1 tháng", // Cập nhật
+                },
+                {
+                  work: "Tài sản công - Bệnh viện",
+                  party: "Sở Y tế + Đơn vị khảo sát",
+                  product: "150 bệnh viện",
+                  cost: 1,
+                  thoiGian: "1 tháng", // Cập nhật
+                },
+              ],
+            },
+          ],
+        },
+      ],
+    },
+    {
+      phaseTitle: "Giai đoạn 2: Tháng 7-12 - Triển khai và Thí điểm",
+      phaseCost: 314.3,
+      months: [
+        {
+          monthRange: "Tháng 7-10",
+          monthTitle: "XÂY DỰNG HẠ TẦNG IOC & DATA CENTER",
+          monthCost: 154.3,
+          weeks: [
+            {
+              week: "Công việc 7",
+              title: "Xây dựng Trung tâm IOC",
+              weekCost: 20.3,
+              tasks: [
+                {
+                  work: "Thuê văn phòng",
+                  party: "Chủ đầu tư",
+                  product: "300m², vị trí trung tâm, tầng cao",
+                  cost: 1.5,
+                  thoiGian: "1 tuần",
+                },
+                {
+                  work: "Thiết kế nội thất",
+                  party: "Công ty Thiết kế",
+                  product: "Theo bản vẽ thiết kế",
+                  cost: 0.5,
+                  thoiGian: "2 tuần",
+                },
+                {
+                  work: "Thi công cải tạo",
+                  party: "Công ty Xây dựng",
+                  product: "Vách thạch cao, sàn nâng, trần, điện, điều hòa",
+                  cost: 5.0,
+                  thoiGian: "6 tuần",
+                },
+                {
+                  work: "UPS 200 kVA",
+                  party: "Nhà cung cấp UPS",
+                  product: "Online, backup 30 phút",
+                  cost: 3.0,
+                  thoiGian: "2 tuần",
+                },
+                {
+                  work: "Máy phát điện 250 kVA",
+                  party: "Nhà cung cấp Genset",
+                  product: "Dự phòng, ATS",
+                  cost: 2.5,
+                  thoiGian: "2 tuần",
+                },
+                {
+                  work: "Điều hòa chính xác",
+                  party: "Nhà cung cấp PAC",
+                  product: "2 bộ, 50 kW",
+                  cost: 4.0,
+                  thoiGian: "2 tuần",
+                },
+                {
+                  work: "Kiểm soát ra vào",
+                  party: "Access Control",
+                  product: "Card, vân tay, camera",
+                  cost: 1.0,
+                  thoiGian: "2 tuần",
+                },
+                {
+                  work: "Camera giám sát",
+                  party: "Nhà cung cấp Camera",
+                  product: "20 camera IP, 4MP",
+                  cost: 0.8,
+                  thoiGian: "2 tuần",
+                },
+                {
+                  work: "Báo cháy tự động",
+                  party: "Nhà cung cấp PCCC",
+                  product: "FM-200",
+                  cost: 2.0,
+                  thoiGian: "2 tuần",
+                },
+              ],
+            },
+            {
+              week: "Công việc 8",
+              title: "Lắp đặt Hệ thống Video Wall",
+              weekCost: 20.0,
+              tasks: [
+                {
+                  work: "Màn hình chính",
+                  party: "Samsung/LG/Leyard",
+                  product: "6m x 3m (18m²), Pixel Pitch 1.5mm, 4K",
+                  cost: 8.0,
+                  thoiGian: "2 tuần",
+                },
+                {
+                  work: "Khung giá đỡ",
+                  party: "Nhà thầu cơ khí",
+                  product: "Thép, 500kg",
+                  cost: 0.5,
+                  thoiGian: "1 tuần",
+                },
+                {
+                  work: "Video Processor",
+                  party: "Barco",
+                  product: "Barco ImagePRO-4K, 16 inputs",
+                  cost: 3.0,
+                  thoiGian: "1 tuần",
+                },
+                {
+                  work: "Video Matrix",
+                  party: "Crestron",
+                  product: "32x32, HDMI/SDI",
+                  cost: 2.0,
+                  thoiGian: "1 tuần",
+                },
+                {
+                  work: "Điều khiển trung tâm",
+                  party: "Crestron",
+                  product: "Crestron CP4, touch panel",
+                  cost: 1.5,
+                  thoiGian: "1 tuần",
+                },
+                {
+                  work: "Phần mềm quản lý",
+                  party: "Nhà thầu SW",
+                  product: "Custom dashboard",
+                  cost: 2.0,
+                  thoiGian: "4 tuần",
+                },
+                {
+                  work: "Lắp đặt & Tích hợp",
+                  party: "Nhà thầu tích hợp",
+                  product: "Hoàn thiện hệ thống",
+                  cost: 3.0,
+                  thoiGian: "2 tuần",
+                },
+              ],
+            },
+            {
+              week: "Công việc 9",
+              title: "Xây dựng Data Center",
+              weekCost: 89.0,
+              tasks: [
+                {
+                  work: "Dell PowerEdge R750",
+                  party: "Dell Technologies",
+                  product: "2x Xeon Gold 6330 (56 cores), 512GB RAM, 4x1.92TB SSD - 20 servers",
+                  cost: 24.0,
+                  thoiGian: "4 tuần",
+                },
+                {
+                  work: "Dell EMC PowerStore 500T",
+                  party: "Dell EMC",
+                  product: "100TB Raw, All-Flash, Dual Controller",
+                  cost: 15.0,
+                  thoiGian: "3 tuần",
+                },
+                {
+                  work: "Cisco Nexus 9300 (Core)",
+                  party: "Cisco",
+                  product: "48 x 40GbE, Redundant - 2 units",
+                  cost: 6.0,
+                  thoiGian: "2 tuần",
+                },
+                {
+                  work: "Cisco Catalyst 9300 (Access)",
+                  party: "Cisco",
+                  product: "48 x 10GbE - 10 units",
+                  cost: 5.0,
+                  thoiGian: "2 tuần",
+                },
+                {
+                  work: "Palo Alto PA-5220",
+                  party: "Palo Alto Networks",
+                  product: "Firewall, IPS, 20 Gbps throughput - 2 units",
+                  cost: 8.0,
+                  thoiGian: "2 tuần",
+                },
+                {
+                  work: "F5 BIG-IP i4800",
+                  party: "F5 Networks",
+                  product: "Load Balancer, 40 Gbps - 2 units",
+                  cost: 7.0,
+                  thoiGian: "2 tuần",
+                },
+                {
+                  work: "Veeam Backup & Replication",
+                  party: "Veeam Software",
+                  product: "Enterprise Plus, 200TB",
+                  cost: 2.0,
+                  thoiGian: "1 tuần",
+                },
+                {
+                  work: "Backup Storage",
+                  party: "Storage Provider",
+                  product: "200TB Disk Array",
+                  cost: 5.0,
+                  thoiGian: "2 tuần",
+                },
+                {
+                  work: "Zabbix Enterprise",
+                  party: "Zabbix LLC",
+                  product: "Monitoring Platform",
+                  cost: 0.5,
+                  thoiGian: "1 tuần",
+                },
+                {
+                  work: "Splunk Enterprise",
+                  party: "Splunk Inc.",
+                  product: "SIEM, Log Management",
+                  cost: 1.5,
+                  thoiGian: "2 tuần",
+                },
+                {
+                  work: "Cài đặt và Cấu hình",
+                  party: "Đội ngũ kỹ thuật",
+                  product: "Integration & Configuration",
+                  cost: 10.0,
+                  thoiGian: "6 tuần",
+                },
+                {
+                  work: "Bảo hành 3 năm",
+                  party: "Các nhà cung cấp",
+                  product: "Warranty & Support",
+                  cost: 5.0,
+                  thoiGian: "36 tháng",
+                },
+              ],
+            },
+            {
+              week: "Công việc 10",
+              title: "Triển khai DR Site (Disaster Recovery Site)",
+              weekCost: 25.0,
+              tasks: [
+                {
+                  work: "DR Server (50% capacity)",
+                  party: "Dell Technologies",
+                  product: "10 x Dell R750 – cách Site chính 50km",
+                  cost: 12.0,
+                  thoiGian: "4 tuần",
+                },
+                {
+                  work: "DR Storage",
+                  party: "Storage Provider",
+                  product: "50TB – cách Site chính 50km",
+                  cost: 8.0,
+                  thoiGian: "3 tuần",
+                },
+                {
+                  work: "DR Network",
+                  party: "Network Vendors",
+                  product: "Firewall, Switch – cách Site chính 50km",
+                  cost: 3.0,
+                  thoiGian: "2 tuần",
+                },
+                {
+                  work: "Kết nối Site chính - DR",
+                  party: "ISP",
+                  product: "Dedicated line 10 Gbps (24 tháng)",
+                  cost: 2.0,
+                  thoiGian: "24 tháng",
+                },
+              ],
+            },
+          ],
+        },
+        {
+          monthRange: "Tháng 11-12",
+          monthTitle: "TRIỂN KHAI PHẦN MỀM VÀ THÍ ĐIỂM",
+          monthCost: 160.0,
+          weeks: [
+            {
+              week: "Công việc 11",
+              title: "Triển khai IOC Platform",
+              weekCost: 65.0,
+              tasks: [
+                {
+                  work: "API Gateway",
+                  party: "Kong Inc.",
+                  product: "Kong Enterprise",
+                  cost: 3.0,
+                  thoiGian: "4 tuần",
+                },
+                {
+                  work: "ESB",
+                  party: "Apache Foundation",
+                  product: "Apache ServiceMix",
+                  cost: 2.0,
+                  thoiGian: "4 tuần",
+                },
+                {
+                  work: "ETL",
+                  party: "Talend",
+                  product: "Talend Data Integration",
+                  cost: 5.0,
+                  thoiGian: "6 tuần",
+                },
+                {
+                  work: "PostgreSQL Cluster",
+                  party: "Database Team",
+                  product: "PostgreSQL 14, 3 nodes",
+                  cost: 2.0,
+                  thoiGian: "3 tuần",
+                },
+                {
+                  work: "MongoDB Sharded Cluster",
+                  party: "MongoDB Inc.",
+                  product: "MongoDB 6.0, 3 shards",
+                  cost: 2.0,
+                  thoiGian: "3 tuần",
+                },
+                {
+                  work: "InfluxDB",
+                  party: "InfluxData",
+                  product: "Time-series DB",
+                  cost: 1.0,
+                  thoiGian: "2 tuần",
+                },
+                {
+                  work: "Hadoop HDFS",
+                  party: "Apache Foundation",
+                  product: "Data Lake, 100TB",
+                  cost: 5.0,
+                  thoiGian: "4 tuần",
+                },
+                {
+                  work: "Kafka + Spark Streaming",
+                  party: "Apache Foundation",
+                  product: "Realtime analytics",
+                  cost: 8.0,
+                  thoiGian: "6 tuần",
+                },
+                {
+                  work: "Apache Spark",
+                  party: "Apache Foundation",
+                  product: "Batch processing",
+                  cost: 4.0,
+                  thoiGian: "4 tuần",
+                },
+                {
+                  work: "Apache Druid",
+                  party: "Apache Foundation",
+                  product: "OLAP",
+                  cost: 3.0,
+                  thoiGian: "4 tuần",
+                },
+                {
+                  work: "Grafana Dashboards",
+                  party: "Grafana Labs",
+                  product: "10 dashboards",
+                  cost: 5.0,
+                  thoiGian: "6 tuần",
+                },
+                {
+                  work: "Custom React App",
+                  party: "Dev Team",
+                  product: "Frontend",
+                  cost: 10.0,
+                  thoiGian: "8 tuần",
+                },
+                {
+                  work: "QGIS Server + Mapbox",
+                  party: "GIS Team",
+                  product: "GIS Platform",
+                  cost: 8.0,
+                  thoiGian: "6 tuần",
+                },
+                {
+                  work: "Testing & Integration",
+                  party: "QA Team",
+                  product: "Complete Testing",
+                  cost: 7.0,
+                  thoiGian: "4 tuần",
+                },
+              ],
+            },
+            {
+              week: "Công việc 12",
+              title: "Phát triển 8 Module Chức năng IOC",
+              weekCost: 95.0,
+              tasks: [
+                {
+                  work: "M01: Giám sát Tổng hợp",
+                  party: "Dev Team",
+                  product: "Dashboard tổng quan, KPI realtime",
+                  cost: 8.0,
+                  thoiGian: "8 tuần",
+                },
+                {
+                  work: "M02: Giao thông Thông minh",
+                  party: "Dev Team + Traffic Experts",
+                  product: "Giám sát camera, phân tích lưu lượng, phát hiện sự cố, điều khiển đèn",
+                  cost: 15.0,
+                  thoiGian: "10 tuần",
+                },
+                {
+                  work: "M03: Môi trường",
+                  party: "Dev Team + Environment Team",
+                  product: "AQI, nước, cảnh báo ô nhiễm",
+                  cost: 10.0,
+                  thoiGian: "8 tuần",
+                },
+                {
+                  work: "M04: An ninh An toàn",
+                  party: "Dev Team + Security Team",
+                  product: "Tích hợp camera, phát hiện bất thường, quản lý tuần tra",
+                  cost: 12.0,
+                  thoiGian: "10 tuần",
+                },
+                {
+                  work: "M05: Hạ tầng Kỹ thuật",
+                  party: "Dev Team + Infrastructure Team",
+                  product: "Điện, nước, thoát nước, bảo trì",
+                  cost: 13.0,
+                  thoiGian: "10 tuần",
+                },
+                {
+                  work: "M06: Ứng phó Sự cố",
+                  party: "Dev Team + Emergency Team",
+                  product: "Tiếp nhận 911, điều phối cứu hộ, realtime",
+                  cost: 10.0,
+                  thoiGian: "8 tuần",
+                },
+                {
+                  work: "M07: Báo cáo Phân tích",
+                  party: "Dev Team + BI Team",
+                  product: "Report Builder, BI, AI Prediction",
+                  cost: 12.0,
+                  thoiGian: "10 tuần",
+                },
+                {
+                  work: "M08: Quản trị Hệ thống",
+                  party: "Dev Team",
+                  product: "User, Access, Audit Log, Monitoring",
+                  cost: 5.0,
+                  thoiGian: "6 tuần",
+                },
+                {
+                  work: "Testing & Integration",
+                  party: "QA Team",
+                  product: "Complete Testing & Integration",
+                  cost: 10.0,
+                  thoiGian: "4 tuần",
+                },
+              ],
+            },
+          ],
+        },
+      ],
+    },
+    {
+      phaseTitle: "Giai đoạn 3: Tháng 13-18 - Tích hợp và Testing",
+      phaseCost: 64.0,
+      months: [
+        {
+          monthRange: "Tháng 13-14",
+          monthTitle: "TÍCH HỢP IOC VỚI HỆ THỐNG HIỆN CÓ",
+          monthCost: 54.0,
+          weeks: [
+            {
+              week: "Công việc 15",
+              title: "Tích hợp IOC với Hệ thống Hiện có",
+              weekCost: 36.0,
+              tasks: [
+                {
+                  work: "Hệ thống Một cửa điện tử",
+                  party: "Văn phòng UBND",
+                  product: "API RESTful",
+                  cost: 1.0,
+                  thoiGian: "2 tuần",
+                },
+                {
+                  work: "Hệ thống Quản lý đất đai",
+                  party: "Sở TN&MT",
+                  product: "Database Integration",
+                  cost: 2.0,
+                  thoiGian: "3 tuần",
+                },
+                {
+                  work: "Hệ thống Camera giao thông",
+                  party: "Sở GTVT",
+                  product: "Video Streaming (RTSP)",
+                  cost: 3.0,
+                  thoiGian: "4 tuần",
+                },
+                {
+                  work: "Hệ thống Đèn tín hiệu",
+                  party: "Sở GTVT",
+                  product: "API + MQTT",
+                  cost: 2.5,
+                  thoiGian: "3 tuần",
+                },
+                {
+                  work: "Giám sát môi trường",
+                  party: "Sở TN&MT",
+                  product: "IoT Platform (MQTT)",
+                  cost: 1.5,
+                  thoiGian: "2 tuần",
+                },
+                {
+                  work: "Hệ thống 911",
+                  party: "Công an TP",
+                  product: "API + WebSocket",
+                  cost: 3.0,
+                  thoiGian: "4 tuần",
+                },
+                {
+                  work: "Camera an ninh",
+                  party: "Công an TP",
+                  product: "Video Streaming",
+                  cost: 3.0,
+                  thoiGian: "4 tuần",
+                },
+                {
+                  work: "Quản lý điện",
+                  party: "Công ty Điện lực",
+                  product: "SCADA Integration",
+                  cost: 4.0,
+                  thoiGian: "4 tuần",
+                },
+                {
+                  work: "Quản lý nước",
+                  party: "Công ty Cấp nước",
+                  product: "SCADA Integration",
+                  cost: 4.0,
+                  thoiGian: "4 tuần",
+                },
+                {
+                  work: "Y tế",
+                  party: "Sở Y tế",
+                  product: "HL7 Integration",
+                  cost: 2.0,
+                  thoiGian: "3 tuần",
+                },
+                {
+                  work: "Giáo dục",
+                  party: "Sở GD&ĐT",
+                  product: "API RESTful",
+                  cost: 1.0,
+                  thoiGian: "2 tuần",
+                },
+                {
+                  work: "Dân cư",
+                  party: "Công an TP",
+                  product: "Database Integration",
+                  cost: 2.0,
+                  thoiGian: "3 tuần",
+                },
+                {
+                  work: "Thuế",
+                  party: "Cục Thuế",
+                  product: "API RESTful",
+                  cost: 1.5,
+                  thoiGian: "2 tuần",
+                },
+                {
+                  work: "Tài chính",
+                  party: "Sở Tài chính",
+                  product: "Database Integration",
+                  cost: 1.0,
+                  thoiGian: "2 tuần",
+                },
+                {
+                  work: "Báo cáo thống kê",
+                  party: "Cục Thống kê",
+                  product: "ETL",
+                  cost: 1.0,
+                  thoiGian: "2 tuần",
+                },
+                {
+                  work: "Testing Integration",
+                  party: "QA Team",
+                  product: "Integration Testing",
+                  cost: 3.5,
+                  thoiGian: "4 tuần",
+                },
+              ],
+            },
+            {
+              week: "Công việc 16",
+              title: "Tích hợp BIM-GIS",
+              weekCost: 18.0,
+              tasks: [
+                {
+                  work: "Chuyển đổi BIM → GIS",
+                  party: "GIS Team",
+                  product: "FME Desktop, IFC → CityGML",
+                  cost: 2.0,
+                  thoiGian: "4 tuần",
+                },
+                {
+                  work: "Xây dựng 3D City Model",
+                  party: "3D Development Team",
+                  product: "CesiumJS, 3D Tiles",
+                  cost: 5.0,
+                  thoiGian: "6 tuần",
+                },
+                {
+                  work: "Web GIS Platform",
+                  party: "Dev Team",
+                  product: "Mapbox GL JS + Custom Backend",
+                  cost: 6.0,
+                  thoiGian: "6 tuần",
+                },
+                {
+                  work: "Mobile GIS App",
+                  party: "Mobile Dev Team",
+                  product: "React Native (iOS + Android)",
+                  cost: 4.0,
+                  thoiGian: "6 tuần",
+                },
+                {
+                  work: "Testing & Deployment",
+                  party: "QA Team",
+                  product: "Complete Testing & Deployment",
+                  cost: 1.0,
+                  thoiGian: "2 tuần",
+                },
+              ],
+            },
+          ],
+        },
+        {
+          monthRange: "Tháng 15-18",
+          monthTitle: "TESTING VÀ ĐÁNH GIÁ",
+          monthCost: 10.0,
+          weeks: [
+            {
+              week: "Công việc 17-18",
+              title: "Testing và Nghiệm thu",
+              weekCost: 10.0,
+              tasks: [
+                {
+                  work: "Functional Testing",
+                  party: "QA Team",
+                  product: "8 modules IOC",
+                  cost: 2.0,
+                  thoiGian: "4 tuần",
+                },
+                {
+                  work: "Integration Testing",
+                  party: "QA Team",
+                  product: "15 hệ thống tích hợp",
+                  cost: 1.5,
+                  thoiGian: "3 tuần",
+                },
+                {
+                  work: "Performance Testing",
+                  party: "Performance Team",
+                  product: "Load/Stress test",
+                  cost: 2.0,
+                  thoiGian: "2 tuần",
+                },
+                {
+                  work: "Security Testing",
+                  party: "Security Team",
+                  product: "Pentest, Vulnerability scan",
+                  cost: 3.0,
+                  thoiGian: "2 tuần",
+                },
+                {
+                  work: "UAT",
+                  party: "End-users",
+                  product: "10 Sở/Ban/Ngành",
+                  cost: 1.0,
+                  thoiGian: "4 tuần",
+                },
+                {
+                  work: "BIM Quality Check",
+                  party: "BIM Team",
+                  product: "3 dự án BIM",
+                  cost: 0.5,
+                  thoiGian: "2 tuần",
+                },
+                {
+                  work: "Nghiệm thu – chuẩn bị tài liệu",
+                  party: "PMU",
+                  product: "Chuẩn bị tài liệu",
+                  cost: 0.5,
+                  thoiGian: "2 tuần",
+                },
+                {
+                  work: "Nghiệm thu – các cấp",
+                  party: "PMU/BCĐ/UBND",
+                  product: "Nghiệm thu chính thức",
+                  cost: 1.5,
+                  thoiGian: "3 tuần",
+                },
+              ],
+            },
+          ],
+        },
+      ],
+    },
+    {
+      phaseTitle: "Giai đoạn 4: Tháng 19-24 - Tối ưu và Mở rộng",
+      phaseCost: 39.3,
+      months: [
+        {
+          monthRange: "Tháng 19-21",
+          monthTitle: "VẬN HÀNH CHÍNH THỨC",
+          monthCost: 17.3,
+          weeks: [
+            {
+              week: "Công việc 22",
+              title: "Vận hành Chính thức",
+              weekCost: 17.3,
+              tasks: [
+                {
+                  work: "Ban Giám đốc - Giám đốc IOC",
+                  party: "Ban Giám đốc",
+                  product: "1 người - Lương 70 triệu/tháng",
+                  cost: 0.42,
+                  thoiGian: "6 tháng",
+                },
+                {
+                  work: "Ban Giám đốc - Phó Giám đốc (Kỹ thuật)",
+                  party: "Ban Giám đốc",
+                  product: "1 người - Lương 60 triệu/tháng",
+                  cost: 0.36,
+                  thoiGian: "6 tháng",
+                },
+                {
+                  work: "Ban Giám đốc - Phó Giám đốc (Vận hành)",
+                  party: "Ban Giám đốc",
+                  product: "1 người - Lương 60 triệu/tháng",
+                  cost: 0.36,
+                  thoiGian: "6 tháng",
+                },
+                {
+                  work: "Phòng Giám sát - Trưởng phòng",
+                  party: "Phòng Giám sát",
+                  product: "1 người - Lương 50 triệu/tháng",
+                  cost: 0.3,
+                  thoiGian: "6 tháng",
+                },
+                {
+                  work: "Phòng Giám sát - Giám sát viên (3 ca)",
+                  party: "Phòng Giám sát",
+                  product: "15 người - Lương 25 triệu/tháng",
+                  cost: 2.25,
+                  thoiGian: "6 tháng",
+                },
+                {
+                  work: "Phòng Phân tích - Trưởng phòng",
+                  party: "Phòng Phân tích",
+                  product: "1 người - Lương 50 triệu/tháng",
+                  cost: 0.3,
+                  thoiGian: "6 tháng",
+                },
+                {
+                  work: "Phòng Phân tích - Data Analyst",
+                  party: "Phòng Phân tích",
+                  product: "8 người - Lương 30 triệu/tháng",
+                  cost: 1.44,
+                  thoiGian: "6 tháng",
+                },
+                {
+                  work: "Phòng Kỹ thuật - Trưởng phòng",
+                  party: "Phòng Kỹ thuật",
+                  product: "1 người - Lương 50 triệu/tháng",
+                  cost: 0.3,
+                  thoiGian: "6 tháng",
+                },
+                {
+                  work: "Phòng Kỹ thuật - Kỹ sư IT",
+                  party: "Phòng Kỹ thuật",
+                  product: "12 người - Network, Server, Security - Lương 30 triệu/tháng",
+                  cost: 2.16,
+                  thoiGian: "6 tháng",
+                },
+                {
+                  work: "Phòng Kỹ thuật - Kỹ sư BIM",
+                  party: "Phòng Kỹ thuật",
+                  product: "3 người - Lương 35 triệu/tháng",
+                  cost: 0.63,
+                  thoiGian: "6 tháng",
+                },
+                {
+                  work: "Phòng Hỗ trợ - Trưởng phòng",
+                  party: "Phòng Hỗ trợ",
+                  product: "1 người - Lương 40 triệu/tháng",
+                  cost: 0.24,
+                  thoiGian: "6 tháng",
+                },
+                {
+                  work: "Phòng Hỗ trợ - Helpdesk",
+                  party: "Phòng Hỗ trợ",
+                  product: "10 người - Lương 15 triệu/tháng",
+                  cost: 0.9,
+                  thoiGian: "6 tháng",
+                },
+                {
+                  work: "Phòng Hành chính - Trưởng phòng",
+                  party: "Phòng Hành chính",
+                  product: "1 người - Lương 40 triệu/tháng",
+                  cost: 0.24,
+                  thoiGian: "6 tháng",
+                },
+                {
+                  work: "Phòng Hành chính - Nhân viên",
+                  party: "Phòng Hành chính",
+                  product: "4 người - Lương 15 triệu/tháng",
+                  cost: 0.36,
+                  thoiGian: "6 tháng",
+                },
+                {
+                  work: "Chi phí vận hành (điện, nước, ISP, bảo trì, license)",
+                  party: "Quản lý vận hành",
+                  product: "Tổng 60 nhân sự - Chi phí vận hành 6 tháng",
+                  cost: 7.04,
+                  thoiGian: "6 tháng",
+                },
+              ],
+            },
+          ],
+        },
+        {
+          monthRange: "Tháng 22-24",
+          monthTitle: "TỐI ƯU HÓA VÀ MỞ RỘNG",
+          monthCost: 22.0,
+          weeks: [
+            {
+              week: "Công việc 23",
+              title: "Tối ưu hóa Hệ thống",
+              weekCost: 4.3,
+              tasks: [
+                {
+                  work: "Performance Tuning",
+                  party: "Performance Team",
+                  product: "Phân tích bottleneck",
+                  cost: 1.0,
+                  thoiGian: "2 tuần",
+                },
+                {
+                  work: "Tối ưu Database",
+                  party: "Database Team",
+                  product: "Indexing, Query optimization",
+                  cost: 0.5,
+                  thoiGian: "2 tuần",
+                },
+                {
+                  work: "Tối ưu API",
+                  party: "Backend Team",
+                  product: "Caching, Load balancing",
+                  cost: 0.5,
+                  thoiGian: "2 tuần",
+                },
+                {
+                  work: "Tối ưu Frontend",
+                  party: "Frontend Team",
+                  product: "Lazy loading, CDN",
+                  cost: 0.3,
+                  thoiGian: "2 tuần",
+                },
+                {
+                  work: "Nâng cấp phần cứng",
+                  party: "Infrastructure Team",
+                  product: "Theo nhu cầu thực tế",
+                  cost: 2.0,
+                  thoiGian: "2 tuần",
+                },
+              ],
+            },
+            {
+              week: "Công việc 24",
+              title: "Mở rộng Chức năng",
+              weekCost: 17.7,
+              tasks: [
+                {
+                  work: "AI/ML Prediction",
+                  party: "AI/ML Team",
+                  product: "Dự báo giao thông, sự cố",
+                  cost: 8.0,
+                  thoiGian: "8 tuần",
+                },
+                {
+                  work: "Chatbot hỗ trợ",
+                  party: "AI Team",
+                  product: "Hỏi đáp cho dân",
+                  cost: 5.0,
+                  thoiGian: "6 tuần",
+                },
+                {
+                  work: "Mobile App for Citizens",
+                  party: "Mobile Dev Team",
+                  product: "iOS + Android",
+                  cost: 6.0,
+                  thoiGian: "8 tuần",
+                },
+                {
+                  work: "Dashboard for Leaders",
+                  party: "Dev Team",
+                  product: "Dành cho Lãnh đạo",
+                  cost: 3.0,
+                  thoiGian: "4 tuần",
+                },
+              ],
+            },
+          ],
+        },
+      ],
+    },
+  ]
+
+  const togglePhase = (phaseIdx: number) => {
+    setExpandedPhases((prev) =>
+      prev.includes(phaseIdx) ? prev.filter((p) => p !== phaseIdx) : [...prev, phaseIdx],
+    )
+  }
+
+  const toggleMonth = (monthRange: string) => {
+    setExpandedMonths((prev) =>
+      prev.includes(monthRange) ? prev.filter((m) => m !== monthRange) : [...prev, monthRange],
+    )
+  }
+
+  const toggleWeek = (weekId: string) => {
+    setExpandedWeeks((prev) => (prev.includes(weekId) ? prev.filter((w) => w !== weekId) : [...prev, weekId]))
+  }
+
+  const getWeekId = (monthRange: string, week: string) => `${monthRange}-${week}`
+
+  return (
+    <div className="space-y-8 animate-fade-in-up">
+      <div>
+        <h2 className="text-2xl sm:text-3xl font-bold mb-2 text-gradient">Kế hoạch Chi tiết Dự án</h2>
+        <p className="text-[#999999] text-sm sm:text-base">Hiển thị chi tiết theo giai đoạn, tháng, tuần và công việc</p>
+      </div>
+
+      <div className="space-y-6">
+        {phases.map((phase, phaseIdx) => {
+          const isExpandedPhase = expandedPhases.includes(phaseIdx)
+          return (
+            <div key={phaseIdx} className="space-y-6">
+              {/* Phase Header - Click to expand */}
+              <div
+                onClick={() => togglePhase(phaseIdx)}
+                className="bg-gradient-to-r from-[#1a1a1a] to-[#0d0d0d] rounded-lg border border-[#F9D649] border-opacity-30 p-6 animate-fade-in-up cursor-pointer hover:border-opacity-60 transition-all duration-300"
+              >
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-4 flex-1">
+                    <div className="text-[#F9D649]">
+                      <ChevronIcon isOpen={isExpandedPhase} />
+                    </div>
+                    <div>
+                      <h3 className="text-2xl font-bold text-[#F9D649] mb-1">{phase.phaseTitle}</h3>
+                      <p className="text-[#999999] text-sm">Tổng kinh phí: {phase.phaseCost} tỷ VNĐ</p>
+                    </div>
+                  </div>
+                  <div className="text-right">
+                    <div className="text-4xl font-bold text-[#F9D649]">{phase.phaseCost}</div>
+                    <div className="text-[#999999] text-xs mt-1">Tỷ VNĐ</div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Months - Collapsible */}
+              {isExpandedPhase && (
+                <div className="space-y-4 pl-4 animate-fade-in-up">
+                  {phase.months.map((month, monthIdx) => {
+                const isExpandedMonth = expandedMonths.includes(month.monthRange)
+                return (
+                  <div
+                    key={monthIdx}
+                    className="border-l-4 border-[#F9D649] border-opacity-40 hover:border-opacity-100 transition-all duration-300"
+                  >
+                    {/* Month Header - Click to expand */}
+                    <div
+                      onClick={() => toggleMonth(month.monthRange)}
+                      className="bg-[#1a1a1a] hover:bg-[#222222] rounded-lg border border-[#333333] p-5 cursor-pointer transition-all duration-300 group hover:border-[#F9D649] hover:border-opacity-40 animate-fade-in-up"
+                    >
+                      <div className="flex items-center justify-between">
+                        <div className="flex-1">
+                          <div className="flex items-center gap-3 mb-2">
+                            <div className="text-[#F9D649]">
+                              <ChevronIcon isOpen={isExpandedMonth} />
+                            </div>
+                            <h4 className="text-lg font-bold text-[#F9D649]">{month.monthRange}</h4>
+                            <span className="text-sm text-[#999999] bg-[#000000] px-3 py-1 rounded">
+                              {month.monthTitle}
+                            </span>
+                          </div>
+                        </div>
+                        <div className="text-right">
+                          <div className="text-xl font-bold text-[#F9D649]">{month.monthCost} tỷ</div>
+                          <p className="text-xs text-[#999999]">Chi phí tháng</p>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Week Details - Collapsible */}
+                    {isExpandedMonth && (
+                      <div className="mt-3 space-y-3 pl-6 animate-fade-in-up">
+                        {month.weeks.map((week, weekIdx) => {
+                          const weekId = getWeekId(month.monthRange, week.week)
+                          const isExpandedWeek = expandedWeeks.includes(weekId)
+                          return (
+                            <div key={weekIdx} className="space-y-2">
+                              {/* Week Header */}
+                              <div
+                                onClick={() => toggleWeek(weekId)}
+                                className="bg-[#0d0d0d] hover:bg-[#1a1a1a] border border-[#444444] hover:border-[#F9D649] hover:border-opacity-40 rounded-lg p-4 cursor-pointer transition-all duration-300 group animate-fade-in-up"
+                              >
+                                <div className="flex items-center justify-between">
+                                  <div className="flex items-center gap-3 flex-1">
+                                    <div className="text-[#FFD700]">
+                                      <ChevronIcon isOpen={isExpandedWeek} />
+                                    </div>
+                                    <div>
+                                      <p className="text-sm font-semibold text-[#FFD700]">{week.week}</p>
+                                      <p className="text-xs text-[#999999]">{week.title}</p>
+                                    </div>
+                                  </div>
+                                  <div className="text-right">
+                                    <p className="text-sm font-bold text-[#F9D649]">{week.weekCost} tỷ</p>
+                                  </div>
+                                </div>
+                              </div>
+                              {/* Week Tasks - Table View */}
+                              {isExpandedWeek && (
+                                <div className="animate-fade-in-up bg-[#000000] rounded-lg border border-[#333333] overflow-hidden">
+                                  <div className="overflow-x-auto">
+                                    <table className="w-full">
+                                      <thead>
+                                        <tr className="border-b border-[#333333] bg-[#0d0d0d]">
+                                          <th className="px-4 py-3 text-left text-xs font-semibold text-[#FFD700]">
+                                            Công việc
+                                          </th>
+                                          <th className="px-4 py-3 text-left text-xs font-semibold text-[#FFD700]">
+                                            Bên thực hiện
+                                          </th>
+                                          {week.hasTimeColumn && (
+                                            <th className="px-4 py-3 text-left text-xs font-semibold text-[#FFD700]">
+                                              Thời gian
+                                            </th>
+                                          )}
+                                          <th className="px-4 py-3 text-left text-xs font-semibold text-[#FFD700]">
+                                            Sản phẩm
+                                          </th>
+                                          <th className="px-4 py-3 text-right text-xs font-semibold text-[#FFD700]">
+                                            Kinh phí (tỷ)
+                                          </th>
+                                        </tr>
+                                      </thead>
+                                      <tbody>
+                                        {week.tasks.map((task, taskIdx) => (
+                                          <tr
+                                            key={taskIdx}
+                                            className="border-b border-[#222222] hover:bg-[#1a1a1a] transition-colors duration-200"
+                                          >
+                                            <td className="px-4 py-3 text-sm text-[#F9D649]">{task.work}</td>
+                                            <td className="px-4 py-3 text-sm text-[#999999]">{task.party}</td>
+                                            {week.hasTimeColumn && (
+                                              <td className="px-4 py-3 text-sm text-[#999999]">{task.thoiGian || "-"}</td>
+                                            )}
+                                            <td className="px-4 py-3 text-sm text-[#999999]">{task.product}</td>
+                                            <td className="px-4 py-3 text-sm text-right text-[#F9D649] font-semibold">
+                                              {typeof task.cost === "number" && task.cost > 0 ? `${task.cost}` : task.cost === 0 ? "0" : "-"}
+                                            </td>
+                                          </tr>
+                                        ))}
+                                      </tbody>
+                                    </table>
+                                  </div>
+                                </div>
+                              )}
+                            </div>
+                          )
+                        })}
+                      </div>
+                    )}
+                  </div>
+                )
+              })}
+            </div>
+          )}
+        </div>
+      )
+    })}
+      </div>
+    </div>
+  )
+}
+
